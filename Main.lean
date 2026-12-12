@@ -1,2 +1,2 @@
 def main : IO Unit := do
-  IO.println "Da★ze"
+  IO.println "I am ready to begin"

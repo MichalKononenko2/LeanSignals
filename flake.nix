@@ -29,6 +29,7 @@
         _module.args.pkgs = import nixpkgs {
           inherit system;
           overlays = [(lean4-nix.readToolchainFile ./lean-toolchain)];
+          config.allowUnfree = true;
         };
 
         packages.default =
@@ -40,8 +41,20 @@
           .executable;
 
         devShells.default = pkgs.mkShell {
-          packages = with pkgs.lean; [lean-all];
+          packages = with pkgs; [
+            lean.lean-all
+            elan
+            git
+            curl
+            (vscode-with-extensions.override {
+              vscodeExtensions = with pkgs.vscode-extensions; [
+                tamasfe.even-better-toml
+                leanprover.lean4
+              ];
+            })
+          ];
         };
       };
     };
 }
+
