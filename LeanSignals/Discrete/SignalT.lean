@@ -1,6 +1,7 @@
+import LeanSignals.Discrete.Signal
+
 namespace LeanSignals.Discrete
 
-abbrev Time := Nat
 
 @[simp]
 def SignalT := ReaderT Time
@@ -9,7 +10,7 @@ def SignalT := ReaderT Time
 def SignaT.id (m : Type → Type) [Pure m] : SignalT m Time := pure
 
 @[simp]
-def Signal.translate (m: Type → Type) (α : Type) (s1 : SignalT m α) (s2: SignalT m Time) [Monad m] : SignalT m α :=
+def SignalT.translate (m: Type → Type) (α : Type) (s1 : SignalT m α) (s2: SignalT m Time) [Monad m] : SignalT m α :=
   fun t ↦ do
     let t2 : Time ← s2 t
     s1 (t + t2)
