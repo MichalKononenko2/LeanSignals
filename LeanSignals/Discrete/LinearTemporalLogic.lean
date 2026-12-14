@@ -1,4 +1,3 @@
-import LeanSignals.Discrete.Signal
 import LeanSignals.Discrete.SignalT
 
 namespace LeanSignals.Discrete.LinearTemporalLogic
@@ -9,11 +8,7 @@ class Algebra (m : Type → Type) [Monad m] (α : Type) (f : m α → α) where
   alg_join : ∀ x : m (m α), alg (x >>= id) = alg (alg <$> x)
 
 @[simp]
-def now {α : Type} (s : Signal α) : α := s 0
-
-instance {σ : Type} : (Algebra Signal σ) now where
-  alg_pure := by intro s; rfl
-  alg_join := by intro x; rfl
+def now {α : Type} {m : Type → Type} (s : SignalT m α) : m α := s 0
 
 @[simp]
 def atom (p : σ → Prop) : Signal σ → Prop := now ∘ (Functor.map p)
@@ -28,22 +23,32 @@ always (always <$> s) is ∀ t1 t2, t1 = t2, which is false (t1 = 0, t2 = 1) is 
 
 -/
 @[simp]
-def always (s : Signal Prop) : Prop := ∀ t : Nat, s t
+def always {σ : Type} {m : Type → Type} (s : SignalT m σ) (property : m σ → Prop) : Prop := ∀ t : Nat, property (s t)
 
 prefix:60 "□ " => always -- Type this using "\square "
 
+/-
+Of course this is subtle. To prove something about our signal, we need a property, and
+that property needs to be computable.
+-/
 @[simp]
-def eventually (s : Signal Prop) : Prop := ∃ t : Nat, s t
+def eventually {σ : Type} {m : Type → Type} (s : SignalT m σ) (property : m σ → Prop) : Prop := ∃ t : Nat, property (s t)
 
 prefix:60 "⋄ " => eventually -- Type this using "\diamond"
 
 @[simp]
-def until_then (p1 p2 : Signal Prop) : Signal Prop := fun t ↦ ∃ τ : Nat, (t < τ → p1 t) ∧ (p2 (τ + t))
+def until_then {m : Type → Type} [Applicative m] (p1 p2 : SignalT m Prop) (τ : Time) : SignalT m Prop :=
+  fun t ↦ (And <$> (p1 t)) <*> (p2 (t + τ))
+
 
 infixr:25 " ⋃ " => until_then -- Type this using "\bigcup"
 
+/-
+Don't sleep on this construct of +1. It's more valuable than you think.
+-/
 @[simp]
-def next (s : Signal Prop) : Signal Prop := fun t ↦ s (t + 1)
+def next {m : Type → Type} [Functor m] (s : SignalT m Prop) : SignalT m Prop :=
+  fun t ↦ (s (t + 1))
 
 prefix:60 "○ " => next -- Type this using "\ciw"
 

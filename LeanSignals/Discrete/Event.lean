@@ -1,4 +1,4 @@
-import LeanSignals.Discrete.Signal
+import LeanSignals.Discrete.SignalT
 
 namespace LeanSignals.Discrete
 
