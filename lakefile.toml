@@ -1,6 +1,6 @@
-name = "Minimal"
+name = "lean-signals"
 version = "0.1.0"
-defaultTargets = ["minimal"]
+defaultTargets = ["LeanSignals", "leansignals"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -13,7 +13,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
 
-[[lean_exe]]
+[[lean_lib]]
 name = "LeanSignals"
+leanOptions = { weak.linter.style.header = false }
+
+[[lean_exe]]
+name = "leansignals"
 root = "Main"
 
