@@ -1,19 +1,9 @@
-import LeanSignals.Discrete.Signal
-
 namespace LeanSignals.Discrete
 
+abbrev Time := Nat
 
 @[simp]
 def SignalT := ReaderT Time
-
-@[simp]
-def SignaT.id (m : Type → Type) [Pure m] : SignalT m Time := pure
-
-@[simp]
-def SignalT.translate (m: Type → Type) (α : Type) (s1 : SignalT m α) (s2: SignalT m Time) [Monad m] : SignalT m α :=
-  fun t ↦ do
-    let t2 : Time ← s2 t
-    s1 (t + t2)
 
 instance {m : Type → Type} [Functor m] : (Functor (SignalT m)) where
   map := ((· ∘ ·) ∘ Functor.map)
@@ -76,5 +66,21 @@ instance {m : Type → Type} [Monad m] [LawfulMonad m] : (LawfulMonad (SignalT m
     intro s1 f g
     funext t
     exact LawfulMonad.bind_assoc (s1 t) (fun a ↦ f a t) (fun b ↦ g b t)
+
+
+@[simp]
+def SignalT.id (m : Type → Type) [Pure m] : SignalT m Time := pure
+
+@[simp]
+def SignalT.translate {m : Type → Type} {α : Type} (s : SignalT m α) : SignalT (SignalT m) α :=
+  Function.curry (s ∘ Function.uncurry (· + ·))
+
+@[simp]
+def SignalT.zero {m : Type → Type} [Pure m] : SignalT m Time := fun _ ↦ pure 0
+
+@[simp]
+def SignalT.timeTransform {α : Type} {m : Type → Type} [Monad m] : SignalT m Time → SignalT m α → SignalT m α := (· >=> ·)
+
+
 
 end LeanSignals.Discrete

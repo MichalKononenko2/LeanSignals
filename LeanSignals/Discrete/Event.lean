@@ -1,5 +1,3 @@
-import LeanSignals.Discrete.Signal
-
 namespace LeanSignals.Discrete
 
 
