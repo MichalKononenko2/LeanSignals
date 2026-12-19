@@ -5,19 +5,21 @@ Authors: Michal Kononenko
 -/
 import Mathlib.Basic.Real.Basic
 
-namespace LeanSignals
+namespace LeanSignals.Continous
 
-abbrev Time := ℝ
-
-@[simp]
-def SignalT := ReaderT Time
+abbrev SignalT := ReaderT
 
 @[simp]
-def SignalT.id {m : Type → Type u} [Monad m] : SignalT m Time := ReaderT.read
+def SignalT.id {m : Type u → Type v} [Monad m] : SignalT τ m τ := ReaderT.read
 
 @[simp]
-def SignalT.translate (s : SignalT m α) : SignalT (SignalT m) α :=
-    Function.curry (s ∘ (Function.uncurry (· + ·)))
+def SignalT.translate [AddMonoid τ] (s : SignalT τ m α) : SignalT τ (SignalT τ m) α :=
+    Function.curry (s ∘ (Function.uncurry Add.add))
 
+@[simp]
+def SignalT.timeTransform {m : Type → Type} [Bind m] :
+    SignalT τ m τ → SignalT τ m α → SignalT τ m α := Bind.kleisliRight
 
-end LeanSignals
+abbrev Signal τ α := SignalT τ Id α
+
+end LeanSignals.Continous

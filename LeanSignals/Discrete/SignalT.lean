@@ -79,7 +79,7 @@ def SignalT.translate {m : Type → Type} {α : Type} (s : SignalT m α) : Signa
 def SignalT.zero {m : Type → Type} [Pure m] : SignalT m Time := fun _ ↦ pure 0
 
 @[simp]
-def SignalT.timeTransform {α : Type} {m : Type → Type} [Monad m] : SignalT m Time → SignalT m α → SignalT m α := (· >=> ·)
+def SignalT.timeTransform {α : Type} {m : Type → Type} [Bind m] : SignalT m Time → SignalT m α → SignalT m α := Bind.kleisliRight
 
 
 
