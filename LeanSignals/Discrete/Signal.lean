@@ -1,6 +1,6 @@
-namespace LeanSignals.Discrete
+import LeanSignals.Discrete.SignalT
 
-abbrev Time := Nat
+namespace LeanSignals.Discrete
 
 abbrev Signal α := Time → α
 

@@ -1,5 +1,6 @@
 import LeanSignals.Discrete.Signal
 import LeanSignals.Discrete.SignalT
+import LeanSignals.Discrete.Event
 import Mathlib.Basic.Real.Basic
 
 namespace LeanSignals.Discrete.LinearTemporalLogic
@@ -10,14 +11,10 @@ class Algebra (m : Type → Type) [Monad m] (α : Type) (f : m α → α) where
   alg_join : ∀ x : m (m α), alg (x >>= id) = alg (alg <$> x)
 
 @[simp]
-def now {α : Type} (s : Signal α) : α := s 0
-
-instance {σ : Type} : (Algebra Signal σ) now where
-  alg_pure := by intro s; rfl
-  alg_join := by intro x; rfl
+def now {m : Type → Type} {α : Type} (s : SignalT m α) : m α := s 0
 
 @[simp]
-def atom (p : σ → Prop) : Signal σ → Prop := now ∘ (Functor.map p)
+def atom {m : Type → Type} (p : m σ → Prop) (t : SignalT m σ) : Prop := (p ∘ t) 0
 
 notation:max "⌜" p "⌝" => atom p
 
@@ -73,6 +70,16 @@ infixr:25 " ⋃ " => until_then -- Type this using "\bigcup"
 def next (s : Signal Prop) : Signal Prop := fun t ↦ s (t + 1)
 
 prefix:60 "○ " => next -- Type this using "\ciw"
+
+@[simp]
+def snapshot {m : Type → Type} (e : Event α) (s : SignalT m β) : Event (α × m β) := {
+  signal := fun t ↦ pure ((e.signal t).run >>= (fun a ↦ (a, s t)))
+  fires := by
+    obtain ⟨t, ht⟩ := e.fires
+    refine ⟨t, ?_⟩
+    revert ht
+    cases e.signal t <;> simp [Option.isSome, Id.run, Pure.pure]
+}
 
 
 end LeanSignals.Discrete.LinearTemporalLogic
