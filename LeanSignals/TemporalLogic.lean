@@ -44,17 +44,17 @@ theorem alwaysIsNotAnAlgebra : ∃ s : Signal Nat (Signal Nat Prop),
   have hall := ha.mp hdiag
   exact absurd (hall 0 1) (by decide)
 
-example [LT τ] {p: SignalT τ Id Prop} : □ p = ¬ (true ⋃ not p) := by
-  simp
+@[simp]
+theorem alwaysIsRelatedToUntil [LT τ] {p : SignalT τ Id Prop} :
+    □ p = ¬ (true ⋃ not p) := by
+  apply propext
   constructor
-  {
-    intro t x
-    apply Exists.intro x
-    grind
-  }
-  {
-    intro ha t
-  }
+  · intro hp hx
+    rcases hx with ⟨x, hx⟩
+    exact (hx x).2 (hp x)
+  · intro h t
+    by_contra hnp
+    exact h ⟨t, fun _ => ⟨fun _ => trivial, hnp⟩⟩
 
 @[simp]
 def eventually (s : SignalT τ Id Prop) : Prop := ∃ t : τ, s t
@@ -74,25 +74,15 @@ theorem eventuallyIsNotAnAlgebra : ∃ s : Signal Nat (Signal Nat Prop), ¬
 
 prefix:60 "⋄ " => eventually -- Type this using "\diamond"
 
-example [LT τ] {p: SignalT τ Id Prop} : ⋄ p = until_then true p := by
-  unfold eventually; unfold until_then; unfold true
-  simp
-  apply Iff.intro
-  {
-    intro ha
-    have time := Classical.choose ha
-    apply Exists.intro time
-    intro t
-    apply And.intro
-    {
-      intro hb
-      simp [pure]
-
-    }
-    {
-
-    }
-  }
+@[simp]
+theorem eventuallyIsRelatedToUntil [LT τ] {p : SignalT τ Id Prop} :
+    ⋄ p = (true ⋃ p) := by
+  apply propext
+  constructor
+  · rintro ⟨t, ht⟩
+    exact ⟨t, fun _ => ⟨fun _ => trivial, ht⟩⟩
+  · rintro ⟨t, ht⟩
+    exact ⟨t, (ht t).2⟩
 
 
 
