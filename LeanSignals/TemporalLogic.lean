@@ -19,6 +19,12 @@ def true : SignalT τ Id Prop := pure True
 @[simp]
 def not : SignalT τ Id Prop → SignalT τ Id Prop := Function.comp (¬ ·)
 
+@[simp]
+def always (s : SignalT τ Id Prop) : Prop := ∀ t : τ, (s t)
+
+prefix:60 "□ " => always -- Type this using "\square "
+
+
 /-!
 always is not an algebra for the Signal monad. There is no proof
 of alg_join for always. Consider a signal like Signal Signal Prop := fun t1 t2 ↦ t1 = t2.
@@ -26,11 +32,6 @@ always (s >>= id) is ∀ t, t = t, which is true.
 always (always <$> s) is ∀ t1 t2, t1 = t2, which is false (t1 = 0, t2 = 1) is a counterexample.
 
 -/
-@[simp]
-def always (s : SignalT τ Id Prop) : Prop := ∀ t : τ, (s t)
-
-prefix:60 "□ " => always -- Type this using "\square "
-
 @[simp]
 theorem alwaysIsNotAnAlgebra : ∃ s : Signal Nat (Signal Nat Prop),
     ¬ (always (s >>= id) = always (always <$> s)) := by
@@ -83,7 +84,5 @@ theorem eventuallyIsRelatedToUntil [LT τ] {p : SignalT τ Id Prop} :
     exact ⟨t, fun _ => ⟨fun _ => trivial, ht⟩⟩
   · rintro ⟨t, ht⟩
     exact ⟨t, (ht t).2⟩
-
-
 
 end LeanSignals.TemporalLogic
