@@ -40,6 +40,7 @@
         packages.default = lake2nix.mkPackage {
           name = "leansignals";
           src = ./.;
+          installArtifacts = false;
           depOverride = {
             proofwidgets = {
               # ProofWidgets JS assets are prebuilt in the pinned source (widget/js).
@@ -58,6 +59,9 @@
               '';
             };
           };
+          postInstall = ''
+            install -Dm755 .lake/build/bin/leansignals $out/bin/leansignals
+          '';
         };
 
         devShells.default = pkgs.mkShell {
