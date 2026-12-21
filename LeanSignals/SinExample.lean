@@ -7,7 +7,8 @@ open Real
 namespace LeanSignals.SinExample
 
 @[simp]
-def signalNeverExceedsThreePointFive (s : SignalT ℝ Id ℝ) := ⌜ □[0, 10] (fun x ↦ x < 3.5) <$> s ⌝
+def signalNeverExceedsThreePointFive (s : SignalT ℝ Id ℝ) : Prop :=
+  ⌜ □[0, 10] (fun x ↦ x < 3.5) <$> s ⌝
 
 theorem sinxIsBounded : signalNeverExceedsThreePointFive Real.sin := by
   simp only [
