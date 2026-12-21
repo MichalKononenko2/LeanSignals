@@ -2,10 +2,7 @@ import LeanSignals
 
 namespace LeanSignals.TemporalLogic
 
-@[simp]
-def now [Zero τ] (s : SignalT τ Id Prop) : Prop := s 0
-
-notation:max "⌜" p "⌝" => now p
+notation:max "⌜" p "⌝" => SignalT.now p
 
 @[simp]
 def until_then {τ : Type} [Preorder τ] [Add τ] (a b : τ)
