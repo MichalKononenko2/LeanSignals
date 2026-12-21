@@ -40,22 +40,6 @@
         packages.default = lake2nix.mkPackage {
           name = "leansignals";
           src = ./.;
-          depOverride = {
-            proofwidgets = {
-              # ProofWidgets' widget build writes a hash file into the source tree.
-              # In Nix builds sources are read-only symlinks, so make them writable.
-              postConfigure = ''
-                chmod -R u+w .
-              '';
-              buildPhase = ''
-                runHook preBuild
-                lake build proofwidgets
-                lake build ProofWidgets:shared
-                lake build ProofWidgets:static
-                runHook postBuild
-              '';
-            };
-          };
         };
 
         devShells.default = pkgs.mkShell {
