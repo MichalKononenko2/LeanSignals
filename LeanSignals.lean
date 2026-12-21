@@ -1,1 +1,1 @@
-import LeanSignals.Signals
+import LeanSignals.SignalT
