@@ -19,7 +19,7 @@ must be open. We do not know exactly what happens at the clock cycle, but
 we know what happens shortly afterwards.
 -/
 @[simp]
-def next (s : SignalT Nat Id Prop) : SignalT Nat Id Prop := ⋄[1, 2] s
+def next (s : SignalT ℝ Id Prop) : SignalT ℝ Id Prop := ⋄[1, 2] s
 
 prefix:60 "○ " => next -- Type this using "\ciw"
 
