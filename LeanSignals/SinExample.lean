@@ -9,7 +9,7 @@ namespace LeanSignals.SinExample
 @[simp]
 def signalNeverExceedsThreePointFive (s : SignalT ℝ Id ℝ) := ⌜ □[0, 10] (fun x ↦ x < 3.5) <$> s ⌝
 
-theorem sinxIsBounded : signalNeverExceedsThreePointFive (fun t ↦ pure (Real.sin t)) := by
+theorem sinxIsBounded : signalNeverExceedsThreePointFive Real.sin := by
   simp only [
     signalNeverExceedsThreePointFive,
     TemporalLogic.now,
@@ -30,7 +30,7 @@ theorem sinxIsBounded : signalNeverExceedsThreePointFive (fun t ↦ pure (Real.s
     exists_false
   ]
   apply hc
-  simp [pure, Functor.map]
+  simp only [Functor.map]
   linarith [Real.sin_le_one t]
 
 
