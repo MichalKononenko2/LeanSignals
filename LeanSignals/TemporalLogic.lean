@@ -12,6 +12,12 @@ def until_then {τ : Type} [Preorder τ] [Add τ] (a b : τ)
 notation:25 p1:26 " ⋃[" a ", " b "] " p2:26 => until_then a b p1 p2
 
 @[simp]
+def until_then_2 [LT τ] (p1 p2 : SignalT τ Id Prop) : SignalT τ Id Prop :=
+  fun t ↦ ∃ t2 : τ, p2 t2 ∧ ∀ t1 : τ, (t < t1 ∧ t1 < t2) → p1 t1
+
+infix:25 " ⋃ " => until_then_2
+
+@[simp]
 def true : SignalT τ Id Prop := pure True
 
 @[simp]
@@ -26,10 +32,20 @@ def eventually [Preorder τ] [Add τ] (a b : τ)
 notation:60 "⋄[" a ", " b "] " s:61 => eventually a b s -- Type this using "\diamond"
 
 @[simp]
+def eventually_2 [LT τ] (s : SignalT τ Id Prop) : SignalT τ Id Prop := true ⋃ s
+
+prefix:60 "⋄ " => eventually_2
+
+@[simp]
 def always [Preorder τ] [Add τ] (a b : τ) (s : SignalT τ Id Prop) : SignalT τ Id Prop :=
   ¬ (⋄[a, b] (¬ s))
 
 notation:60 "□[" a ", " b "] " s:61 => always a b s -- Type this using "\square "
+
+@[simp]
+def always_2 [LT τ] (s : SignalT τ Id Prop) : SignalT τ Id Prop := ¬ ⋄ (¬ s)
+
+prefix:60 "□ " => always_2
 
 def models (s : SignalT τ m σ) (φ : SignalT τ m σ → Prop) : Prop := φ s
 infix:45 " ⊨ " => models -- Type as \models
