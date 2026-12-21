@@ -5,17 +5,17 @@ namespace LeanSignals.TemporalLogic
 notation:max "⌜" p "⌝" => SignalT.now p
 
 @[simp]
-def until_then {τ : Type} [Preorder τ] [Add τ] (a b : τ)
+def until_then [LT τ] (p1 p2 : SignalT τ Id Prop) : SignalT τ Id Prop :=
+  fun t ↦ ∃ t2 : τ, p2 t2 ∧ ∀ t1 : τ, (t < t1 ∧ t1 < t2) → p1 t1
+
+infix:25 " ⋃ " => until_then
+
+@[simp]
+def until_then_2 {τ : Type} [Preorder τ] [Add τ] (a b : τ)
   (p1 p2 : SignalT τ Id Prop) : SignalT τ Id Prop :=
   fun t ↦ ∃ t2 ∈ Set.Ioo (t + a) (t + b), p2 t2 ∧ ∀ t1 ∈ Set.Ioo t t2, p1 t1
 
-notation:25 p1:26 " ⋃[" a ", " b "] " p2:26 => until_then a b p1 p2
-
-@[simp]
-def until_then_2 [LT τ] (p1 p2 : SignalT τ Id Prop) : SignalT τ Id Prop :=
-  fun t ↦ ∃ t2 : τ, p2 t2 ∧ ∀ t1 : τ, (t < t1 ∧ t1 < t2) → p1 t1
-
-infix:25 " ⋃ " => until_then_2
+notation:25 p1:26 " ⋃[" a ", " b "] " p2:26 => until_then_2 a b p1 p2
 
 @[simp]
 def true : SignalT τ Id Prop := pure True
@@ -26,26 +26,27 @@ def not : SignalT τ Id Prop → SignalT τ Id Prop := Function.comp (¬ ·)
 notation:24 "¬ " s:25 => not s
 
 @[simp]
-def eventually [Preorder τ] [Add τ] (a b : τ)
+def eventually [LT τ] (s : SignalT τ Id Prop) : SignalT τ Id Prop := true ⋃ s
+
+prefix:60 "⋄ " => eventually
+
+@[simp]
+def eventually_2 [Preorder τ] [Add τ] (a b : τ)
   (s : SignalT τ Id Prop) : SignalT τ Id Prop := true ⋃[a, b] s
 
-notation:60 "⋄[" a ", " b "] " s:61 => eventually a b s -- Type this using "\diamond"
+notation:60 "⋄[" a ", " b "] " s:61 => eventually_2 a b s -- Type this using "\diamond"
 
 @[simp]
-def eventually_2 [LT τ] (s : SignalT τ Id Prop) : SignalT τ Id Prop := true ⋃ s
+def always [LT τ] (s : SignalT τ Id Prop) : SignalT τ Id Prop := ¬ ⋄ (¬ s)
 
-prefix:60 "⋄ " => eventually_2
+prefix:60 "□ " => always
 
 @[simp]
-def always [Preorder τ] [Add τ] (a b : τ) (s : SignalT τ Id Prop) : SignalT τ Id Prop :=
+def always_2 [Preorder τ] [Add τ] (a b : τ) (s : SignalT τ Id Prop) : SignalT τ Id Prop :=
   ¬ (⋄[a, b] (¬ s))
 
-notation:60 "□[" a ", " b "] " s:61 => always a b s -- Type this using "\square "
+notation:60 "□[" a ", " b "] " s:61 => always_2 a b s -- Type this using "\square "
 
-@[simp]
-def always_2 [LT τ] (s : SignalT τ Id Prop) : SignalT τ Id Prop := ¬ ⋄ (¬ s)
-
-prefix:60 "□ " => always_2
 
 def models (s : SignalT τ m σ) (φ : SignalT τ m σ → Prop) : Prop := φ s
 infix:45 " ⊨ " => models -- Type as \models
