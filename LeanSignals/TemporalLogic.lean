@@ -29,6 +29,42 @@ def true : SignalT τ Id Prop := pure True
 @[simp]
 def not : SignalT τ Id Prop → SignalT τ Id Prop := Function.comp (¬ ·)
 
+
+theorem bigCupIsNotAssociative :
+    ¬ (∀ p1 p2 p3 : SignalT Nat Id Prop, ((p1 ⋃ p2) ⋃ p3) = (p1 ⋃ (p2 ⋃ p3))) := by
+  intro h
+  let a : SignalT Nat Id Prop := fun s => s = 1
+  let b : SignalT Nat Id Prop := fun _ => False
+  let c : SignalT Nat Id Prop := fun s => s = 2
+  have h0 : ((a ⋃ b) ⋃ c) 0 = (a ⋃ (b ⋃ c)) 0 := congrFun (h a b c) 0
+  have hr : (a ⋃ (b ⋃ c)) 0 := by
+    refine ⟨2, ?_, ?_⟩
+    · exact ⟨2, rfl, by intro t ht; omega⟩
+    · intro t ht
+      obtain rfl : t = 1 := by omega
+      rfl
+  rw [← h0] at hr
+  rcases hr with ⟨t3, hc, hall⟩
+  have ht3 : t3 = 2 := by simpa [c] using hc
+  subst ht3
+  obtain ⟨t4, hb, -⟩ := hall 1 (by omega)
+  simp [b] at hb
+
+/-
+⋃ is neither associative, nor has a unit. It is a binary operation though.
+-/
+theorem monoidFails : ¬ (∀ p : SignalT Nat Id Prop, (true ⋃ p) = p) := by
+  intro h
+  let p : SignalT Nat Id Prop := fun s => s = 5
+  have h0 : ((true ⋃ p) 0) = p 0 := congrFun (h p) 0
+  have hleft : (true ⋃ p) 0 := by
+    unfold until_then
+    refine ⟨5, rfl, ?_⟩
+    intro t1 _
+    simp [TemporalLogic.true, pure, ReaderT.pure]
+  rw [h0] at hleft
+  simp [p] at hleft
+
 notation:24 "¬ " s:25 => not s
 
 @[simp]
