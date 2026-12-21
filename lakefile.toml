@@ -1,6 +1,6 @@
 name = "lean-signals"
 version = "0.1.0"
-defaultTargets = ["LeanSignals", "leansignals"]
+defaultTargets = ["LeanSignals", "leansignals", "VendingMachine"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -16,6 +16,9 @@ rev = "v4.35.0"
 [[lean_lib]]
 name = "LeanSignals"
 leanOptions = { weak.linter.style.header = false }
+
+[[lean_lib]]
+name = "VendingMachine"
 
 [[lean_exe]]
 name = "leansignals"
