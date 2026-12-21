@@ -74,6 +74,13 @@
             nixd
             statix
             treefmt
+            (vscode-with-extensions.override {
+              vscodeExtensions = with pkgs.vscode-extensions; [
+                tamasfe.even-better-toml
+                leanprover.lean4
+                jnoortheen.nix-ide
+              ];
+            })
           ];
         };
       };
