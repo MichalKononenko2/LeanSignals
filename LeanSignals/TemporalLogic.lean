@@ -8,10 +8,11 @@ def atom [Zero τ] {m : Type → Type} (p : m σ → Prop) (t : SignalT τ m σ)
 notation:max "⌜" p "⌝" => atom p
 
 @[simp]
-def until_then [LT τ] (p1 p2 : SignalT τ Id Prop) : Prop :=
-  ∃ x : τ, ∀ t : τ, (t < x → p1 t) ∧ (p2 x)
+def until_then {τ : Type} [Preorder τ] [Add τ] (a b : τ)
+  (p1 p2 : SignalT τ Id Prop) : SignalT τ Id Prop :=
+  fun t ↦ ∃ t2 ∈ Set.Icc (t + a) (t + b), p2 t2 ∧ ∀ t1 ∈ Set.Icc t t2, p1 t1
 
-infixr:25 " ⋃ " => until_then -- Type this using "\bigcup"
+notation:25 p1:26 " ⋃[" a ", " b "] " p2:26 => until_then a b p1 p2
 
 @[simp]
 def true : SignalT τ Id Prop := pure True
@@ -19,70 +20,44 @@ def true : SignalT τ Id Prop := pure True
 @[simp]
 def not : SignalT τ Id Prop → SignalT τ Id Prop := Function.comp (¬ ·)
 
+notation:24 "¬ " s:25 => not s
+
 @[simp]
-def always (s : SignalT τ Id Prop) : Prop := ∀ t : τ, (s t)
+def eventually [Preorder τ] [Add τ] (a b : τ)
+  (s : SignalT τ Id Prop) : SignalT τ Id Prop := true ⋃[a, b] s
 
-prefix:60 "□ " => always -- Type this using "\square "
+notation:60 "⋄[" a ", " b "] " s:61 => eventually a b s -- Type this using "\diamond"
 
+@[simp]
+def always [Preorder τ] [Add τ] (a b : τ) (s : SignalT τ Id Prop) : SignalT τ Id Prop :=
+  ¬ (⋄[a, b] (¬ s))
 
-/-!
-always is not an algebra for the Signal monad. There is no proof
-of alg_join for always. Consider a signal like Signal Signal Prop := fun t1 t2 ↦ t1 = t2.
-always (s >>= id) is ∀ t, t = t, which is true.
-always (always <$> s) is ∀ t1 t2, t1 = t2, which is false (t1 = 0, t2 = 1) is a counterexample.
+notation:60 "□[" a ", " b "] " s:61 => always a b s -- Type this using "\square "
 
+def models (s : SignalT τ m σ) (φ : SignalT τ m σ → Prop) : Prop := φ s
+infix:45 " ⊨ " => models -- Type as \models
+
+/-
+A system M is a collection of signals. Model-checking involves proving that
+all traces in a system satisfy some property. This doesn't need to be a list.
+This can be some general monad.
 -/
-@[simp]
-theorem alwaysIsNotAnAlgebra : ∃ s : Signal Nat (Signal Nat Prop),
-    ¬ (always (s >>= id) = always (always <$> s)) := by
-  let s1 : Signal Nat (Signal Nat Prop) := fun t1 t2 ↦ t1 = t2
-  apply Exists.intro s1
-  intro ha
-  simp [bind, Functor.map] at ha
-  have hdiag : ∀ t : Nat, s1 t t := by
-    intro t;
-    rfl
-  have hall := ha.mp hdiag
-  exact absurd (hall 0 1) (by decide)
+abbrev System τ m σ := List (SignalT τ m σ)
 
-@[simp]
-theorem alwaysIsRelatedToUntil [LT τ] {p : SignalT τ Id Prop} :
-    □ p = ¬ (true ⋃ not p) := by
-  apply propext
-  constructor
-  · intro hp hx
-    rcases hx with ⟨x, hx⟩
-    exact (hx x).2 (hp x)
-  · intro h t
-    by_contra hnp
-    exact h ⟨t, fun _ => ⟨fun _ => trivial, hnp⟩⟩
+/-
+https://people.eecs.berkeley.edu/~sseshia/fmee/lectures/EECS294-98_Spring2014_STL_Lecture.pdf
+proposes that a system satisfies a property if the property is satisfied for all traces
+in the system.
 
-@[simp]
-def eventually (s : SignalT τ Id Prop) : Prop := ∃ t : τ, s t
+Thing is, traces in a system should compose. This is equivalent to combining propositions
+in a monad.
 
-theorem eventuallyIsNotAnAlgebra : ∃ s : Signal Nat (Signal Nat Prop), ¬
-    (eventually (s >>= id) = eventually (eventually <$> s)) := by
-  let s1 : Signal Nat (Signal Nat Prop) := fun t1 t2 ↦ t1 = 0 ∧ t2 = 1
-  apply Exists.intro s1
-  intro ha
-  simp [bind, Functor.map] at ha
-  have hrs : ∃ t t1, s1 t t1 := ⟨0, 1, by decide⟩
-  have hdiag := ha.mpr hrs
-  rcases hdiag with ⟨t, ht⟩
-  have ⟨h0, h1⟩ := ht
-  subst h0
-  nomatch h1
+Monitoring involves computing traces for finite sets of s.
+model checking involves checking traces for populations of the system.
+Empty traces are satisfied trivially. This is not that big a deal, since any
+signal models True.
+-/
+def systemModels (s : System τ m σ) (φ : SignalT τ m σ → Prop) : Prop := (φ <$> s).foldl And True
 
-prefix:60 "⋄ " => eventually -- Type this using "\diamond"
-
-@[simp]
-theorem eventuallyIsRelatedToUntil [LT τ] {p : SignalT τ Id Prop} :
-    ⋄ p = (true ⋃ p) := by
-  apply propext
-  constructor
-  · rintro ⟨t, ht⟩
-    exact ⟨t, fun _ => ⟨fun _ => trivial, ht⟩⟩
-  · rintro ⟨t, ht⟩
-    exact ⟨t, (ht t).2⟩
 
 end LeanSignals.TemporalLogic

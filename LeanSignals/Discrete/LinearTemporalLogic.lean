@@ -1,16 +1,25 @@
 import Mathlib.Basic.Real.Basic
 import LeanSignals
+import LeanSignals.TemporalLogic
 
 namespace LeanSignals.Discrete.LinearTemporalLogic
 
-class Algebra (m : Type → Type) [Monad m] (α : Type) (f : m α → α) where
-  alg : m α → α := f
-  alg_pure : ∀ x : α, alg (pure x) = x
-  alg_join : ∀ x : m (m α), alg (x >>= id) = alg (alg <$> x)
-
+@[simp]
+def always : SignalT Nat Id Prop → Prop := LeanSignals.TemporalLogic.always
 
 @[simp]
-def next (s : Signal Prop) : Signal Prop := fun t ↦ s (t + 1)
+def eventually : SignalT Nat Id Prop → Prop := LeanSignals.TemporalLogic.eventually
+
+@[simp]
+def until_then :
+  SignalT Nat Id Prop → SignalT Nat Id Prop → Prop := LeanSignals.TemporalLogic.until_then
+
+/-
+The natural numbers are the unique free monoid on a single generator up to
+isomorphism. That is enough to define the next modality
+-/
+@[simp]
+def next (s : SignalT Nat Id Prop) : SignalT Nat Id Prop := fun t ↦ s (t + 1)
 
 prefix:60 "○ " => next -- Type this using "\ciw"
 
