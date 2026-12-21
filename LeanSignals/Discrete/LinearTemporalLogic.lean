@@ -5,25 +5,22 @@ import LeanSignals.TemporalLogic
 namespace LeanSignals.Discrete.LinearTemporalLogic
 
 @[simp]
-def always : SignalT Nat Id Prop → Prop := LeanSignals.TemporalLogic.always
+noncomputable def toSet (τ : Nat) (δ : ℝ) : ℝ × Set ℝ :=
+  (τ + δ / 2, Set.Ioo τ (τ + δ))
 
 @[simp]
-def eventually : SignalT Nat Id Prop → Prop := LeanSignals.TemporalLogic.eventually
-
-@[simp]
-def until_then :
-  SignalT Nat Id Prop → SignalT Nat Id Prop → Prop := LeanSignals.TemporalLogic.until_then
+def standardClockInterval (t : Nat) : ℝ × Set ℝ := (t + 0.5, Set.Ioo t (t + 1))
 
 /-
-The natural numbers are the unique free monoid on a single generator up to
-isomorphism. That is enough to define the next modality
+If we correlate time to a natural number, next has this definition. It
+means that in the next clock cycle, which we will define as the open interval
+between 1 and 2, the proposition s holds. This is also why the interval
+must be open. We do not know exactly what happens at the clock cycle, but
+we know what happens shortly afterwards.
 -/
 @[simp]
-def next (s : SignalT Nat Id Prop) : SignalT Nat Id Prop := fun t ↦ s (t + 1)
+def next (s : SignalT Nat Id Prop) : SignalT Nat Id Prop := ⋄[1, 2] s
 
 prefix:60 "○ " => next -- Type this using "\ciw"
-
-
-
 
 end LeanSignals.Discrete.LinearTemporalLogic

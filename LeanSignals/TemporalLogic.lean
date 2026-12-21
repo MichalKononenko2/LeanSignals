@@ -3,14 +3,14 @@ import LeanSignals
 namespace LeanSignals.TemporalLogic
 
 @[simp]
-def atom [Zero τ] {m : Type → Type} (p : m σ → Prop) (t : SignalT τ m σ) : Prop := p (t 0)
+def now [Zero τ] (s : SignalT τ Id Prop) : Prop := s 0
 
-notation:max "⌜" p "⌝" => atom p
+notation:max "⌜" p "⌝" => now p
 
 @[simp]
 def until_then {τ : Type} [Preorder τ] [Add τ] (a b : τ)
   (p1 p2 : SignalT τ Id Prop) : SignalT τ Id Prop :=
-  fun t ↦ ∃ t2 ∈ Set.Icc (t + a) (t + b), p2 t2 ∧ ∀ t1 ∈ Set.Icc t t2, p1 t1
+  fun t ↦ ∃ t2 ∈ Set.Ioo (t + a) (t + b), p2 t2 ∧ ∀ t1 ∈ Set.Ioo t t2, p1 t1
 
 notation:25 p1:26 " ⋃[" a ", " b "] " p2:26 => until_then a b p1 p2
 
@@ -58,6 +58,5 @@ Empty traces are satisfied trivially. This is not that big a deal, since any
 signal models True.
 -/
 def systemModels (s : System τ m σ) (φ : SignalT τ m σ → Prop) : Prop := (φ <$> s).foldl And True
-
 
 end LeanSignals.TemporalLogic
