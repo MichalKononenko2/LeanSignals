@@ -1,5 +1,5 @@
 {
-  description = "Lean 4 Example Project";
+  description = "Lean 4 signals library";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -28,20 +28,35 @@
         system,
         pkgs,
         ...
-      }: {
+      }: let
+        lake2nix = pkgs.callPackage lean4-nix.lake {};
+      in {
         _module.args.pkgs = import nixpkgs {
           inherit system;
           overlays = [(lean4-nix.readToolchainFile ./lean-toolchain)];
           config.allowUnfree = true;
         };
 
-        packages.default =
-          (pkgs.lean.buildLeanPackage {
-            name = "Example";
-            roots = ["Main"];
-            src = pkgs.lib.cleanSource ./.;
-          })
-          .executable;
+        packages.default = lake2nix.mkPackage {
+          name = "leansignals";
+          src = ./.;
+          depOverride = {
+            proofwidgets = {
+              # ProofWidgets' widget build writes a hash file into the source tree.
+              # In Nix builds sources are read-only symlinks, so make them writable.
+              postConfigure = ''
+                chmod -R u+w .
+              '';
+              buildPhase = ''
+                runHook preBuild
+                lake build proofwidgets
+                lake build ProofWidgets:shared
+                lake build ProofWidgets:static
+                runHook postBuild
+              '';
+            };
+          };
+        };
 
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
@@ -53,13 +68,6 @@
             nixd
             statix
             treefmt
-            (vscode-with-extensions.override {
-              vscodeExtensions = with pkgs.vscode-extensions; [
-                tamasfe.even-better-toml
-                leanprover.lean4
-                jnoortheen.nix-ide
-              ];
-            })
           ];
         };
       };

@@ -61,7 +61,8 @@ abbrev Fragment := List VMState
 
 abbrev TSM m α := WriterT Fragment (StateT VMState (ExceptT String m)) α
 
-def perform (a : VMAction) : TSM Id Unit := do
+def perform {m : Type → Type} [Monad m] (a : VMAction) :
+    TSM m Unit := do
   let s ← get
   if h : validAction s a then
     tell [s]
@@ -69,14 +70,14 @@ def perform (a : VMAction) : TSM Id Unit := do
     set s'
   else Except.error s!"Invalid action {repr a} in state {repr s}"
 
-def take : TSM Id Flavor := do
+def take {m : Type → Type} [Monad m] : TSM m Flavor := do
   let s ← get
   if H : validAction s .TakeItem then
     perform .TakeItem
     pure (Option.get s.dispensed H)
   else Except.error s!"Nothing to take in state {repr s}"
 
-def getOrange : TSM Id Flavor := do
+def getOrange {m : Type → Type} [Monad m] : TSM m Flavor := do
   perform (.DropCoin)
   perform (.DropCoin)
   perform (.Choose .LemonLime)
