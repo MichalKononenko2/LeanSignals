@@ -1,4 +1,6 @@
 import VendingMachine
 
 def main (args: List String) : IO UInt32 := do
-  VendingMachine.initProgram
+  let state ← VendingMachine.initProgram
+  VendingMachine.endProgram state
+  pure 0

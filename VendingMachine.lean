@@ -1,2 +1,1 @@
-import VendingMachine.initProgram
-import VendingMachine.endProgram
+import VendingMachine.VendingMachine
