@@ -40,6 +40,24 @@
         packages.default = lake2nix.mkPackage {
           name = "leansignals";
           src = ./.;
+          depOverride = {
+            proofwidgets = {
+              # ProofWidgets JS assets are prebuilt in the pinned source (widget/js).
+              # Disable the JS build need so Nix doesn't invoke npm in a read-only store.
+              preBuild = ''
+                chmod -R u+w widget .lake lakefile.lean 2>/dev/null || true
+                substituteInPlace lakefile.lean \
+                  --replace-fail "needs := #[widgetJsAll]" "needs := #[]" || true
+              '';
+              buildPhase = ''
+                runHook preBuild
+                lake build ProofWidgets
+                lake build ProofWidgets:shared
+                lake build ProofWidgets:static
+                runHook postBuild
+              '';
+            };
+          };
         };
 
         devShells.default = pkgs.mkShell {
