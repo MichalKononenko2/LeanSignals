@@ -81,6 +81,7 @@
                 jnoortheen.nix-ide
               ];
             })
+            zulip
           ];
         };
       };
