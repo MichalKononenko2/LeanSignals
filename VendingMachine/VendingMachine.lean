@@ -1,6 +1,9 @@
 import Mathlib.Control.Monad.Writer
 import LeanSignals
 
+/-!
+Follow the example from ntaylor.ca and make a vending machine.
+-/
 namespace VendingMachine
 
 inductive Flavor where
@@ -39,7 +42,7 @@ def validAction (s : VMState) (a : VMAction) : Prop :=
   | .TakeItem          => Option.isSome s.dispensed
 
 instance (s : VMState) (a : VMAction) : Decidable (validAction s a) := by
-  simp; split <;> infer_instance
+  simp only [validAction] ; split <;> infer_instance
 
 def vmStep (s : VMState) (a : VMAction) (H : validAction s a) : VMState :=
   match a with
