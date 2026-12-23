@@ -1,5 +1,5 @@
 {
-  description = "Lean 4 Example Project";
+  description = "Lean 4 signals library";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -28,20 +28,41 @@
         system,
         pkgs,
         ...
-      }: {
+      }: let
+        lake2nix = pkgs.callPackage lean4-nix.lake {};
+      in {
         _module.args.pkgs = import nixpkgs {
           inherit system;
           overlays = [(lean4-nix.readToolchainFile ./lean-toolchain)];
           config.allowUnfree = true;
         };
 
-        packages.default =
-          (pkgs.lean.buildLeanPackage {
-            name = "Example";
-            roots = ["Main"];
-            src = pkgs.lib.cleanSource ./.;
-          })
-          .executable;
+        packages.default = lake2nix.mkPackage {
+          name = "leansignals";
+          src = ./.;
+          installArtifacts = false;
+          depOverride = {
+            proofwidgets = {
+              # ProofWidgets JS assets are prebuilt in the pinned source (widget/js).
+              # Disable the JS build need so Nix doesn't invoke npm in a read-only store.
+              preBuild = ''
+                chmod -R u+w widget .lake lakefile.lean 2>/dev/null || true
+                substituteInPlace lakefile.lean \
+                  --replace-fail "needs := #[widgetJsAll]" "needs := #[]" || true
+              '';
+              buildPhase = ''
+                runHook preBuild
+                lake build ProofWidgets
+                lake build ProofWidgets:shared
+                lake build ProofWidgets:static
+                runHook postBuild
+              '';
+            };
+          };
+          postInstall = ''
+            install -Dm755 .lake/build/bin/leansignals $out/bin/leansignals
+          '';
+        };
 
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
@@ -60,6 +81,7 @@
                 jnoortheen.nix-ide
               ];
             })
+            zulip
           ];
         };
       };

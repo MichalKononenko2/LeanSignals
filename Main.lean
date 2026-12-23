@@ -1,4 +1,6 @@
-def main (args: List String) : IO UInt32 := do
-  IO.println s!"Arguments: {args}"
-  IO.println "I am ready to begin"
+import VendingMachine
+
+def main (args : List String) : IO UInt32 := do
+  let state ← VendingMachine.initProgram
+  VendingMachine.endProgram state
   pure 0
